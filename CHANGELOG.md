@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.17.0] - 2026-12-01
+
+### Changes
+- Upgrade Android SDK dependency to v2.17.0
+- Upgrade iOS SDK dependency to v2.17.0
+
+
 ## [2.16.0] - 2026-11-05
 
 ### Changes
