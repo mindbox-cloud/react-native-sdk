@@ -14,14 +14,14 @@ PODS:
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
-  - Mindbox (2.16.0):
-    - MindboxLogger (= 2.16.0)
-  - MindboxLogger (2.16.0)
-  - MindboxNotifications (2.16.0)
-  - MindboxSdk (2.16.0):
+  - Mindbox (2.17.0):
+    - MindboxLogger (= 2.17.0)
+  - MindboxLogger (2.17.0)
+  - MindboxNotifications (2.17.0)
+  - MindboxSdk (2.17.0):
     - hermes-engine
-    - Mindbox (= 2.16.0)
-    - MindboxNotifications (= 2.16.0)
+    - Mindbox (= 2.17.0)
+    - MindboxNotifications (= 2.17.0)
     - RCTRequired
     - RCTTypeSafety
     - React-bridging
@@ -2042,9 +2042,10 @@ DEPENDENCIES:
   - Yoga (from `build/rncore-facades/Yoga`)
 
 SPEC REPOS:
+  https://github.com/mindbox-cloud/Specs.git:
+    - MindboxLogger
   trunk:
     - Mindbox
-    - MindboxLogger
     - MindboxNotifications
 
 EXTERNAL SOURCES:
@@ -2242,10 +2243,10 @@ SPEC CHECKSUMS:
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
-  Mindbox: a6eefe88dc7277a1c11121cbbe58e2791b96649d
-  MindboxLogger: e6ed74d907ec3f8f4f59cdc20a9f6f5c81523126
-  MindboxNotifications: 082bf149335dc49da7342ede816b550a0b0402ad
-  MindboxSdk: de51d61d8306f377762d01804085c779bed0890b
+  Mindbox: 3c38ed4759618a32c5539f32d51bdcf86e89ad24
+  MindboxLogger: c8dbd10f8559db9db1290f1f9c0ca03d0f1f01a1
+  MindboxNotifications: 9789f0db6235b736d31558bf9217693e51e39f20
+  MindboxSdk: ce8a9293f4801e73b43a395b94df5ac80f167211
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: c62b9b3fbf0d26b76755f3ebd1c913a4fb469dde
   RCTRequired: d0563e2484633b657976195f0543e180133afd3a
