@@ -73,7 +73,7 @@ class MindboxSdkModule(private val reactContext: ReactApplicationContext) : Reac
         if (payload.has("integrationFramework")) {
           try {
             configurationBuilder.integrationFramework(payload.optString("integrationFramework"))
-          } catch (error: LinkageError) {
+          } catch (error: NoSuchMethodError) {
           }
         }
         val configuration = configurationBuilder.build()
