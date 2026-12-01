@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.17.0] - 2026-12-01
 
 ### Changes
 - Upgrade Android SDK dependency to v2.17.0
