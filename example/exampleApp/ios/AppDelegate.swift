@@ -56,6 +56,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // https://developers.mindbox.ru/docs/flutter-push-navigation-react-native
         MindboxJsDelivery.emitEvent(response)
 
+        NotificationModule.storeClientGatePushClick(response)
+
         completionHandler()
     }
 }
