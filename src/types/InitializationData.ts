@@ -1,3 +1,16 @@
+/**
+ * A request of the SDK for an authentication ticket.
+ */
+export type TicketRequest = Readonly<Record<string, never>>
+
+/**
+ * Returns a Mindbox authentication ticket of the current customer or null.
+ * The SDK calls it each time it needs a ticket and never stores the result.
+ * A non-empty string is used as the ticket. null, an empty string, an error
+ * or no answer in time means there is no ticket.
+ */
+export type TicketProvider = (request: TicketRequest) => Promise<string | null> | string | null
+
 export type InitializationData = {
   domain: string
   endpointId: string
@@ -26,4 +39,9 @@ export type InitializationData = {
    * Default value is false (the identifier is collected).
    */
   disableTrackingIds?: boolean
+  /**
+   * Returns an authentication ticket for personalized in-apps.
+   * A call of initialize without it keeps the current provider.
+   */
+  ticketProvider?: TicketProvider
 }

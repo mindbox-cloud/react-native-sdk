@@ -1,6 +1,6 @@
 import { EmitterSubscription, NativeEventEmitter, NativeModules, Platform } from 'react-native'
 
-import type { InitializationData, ExecuteSyncOperationPayload, ExecuteAsyncOperationPayload } from './types'
+import type { InitializationData, ExecuteSyncOperationPayload, ExecuteAsyncOperationPayload, TicketProvider } from './types'
 import type { InAppCallback } from './InAppCallback'
 
 import { LogLevel } from './LogLevel'
@@ -15,6 +15,8 @@ class MindboxSdkClass {
   private _pendingAdvertisingIdentifier?: string | null
   private _mindboxJsDeliveryEvents: NativeEventEmitter
   private _emitterSubscribtion?: EmitterSubscription
+  private _ticketProvider?: TicketProvider
+  private _ticketSubscription?: EmitterSubscription
   private readonly _prefix: string = '[RN]'
 
   constructor() {
@@ -102,14 +104,14 @@ class MindboxSdkClass {
       throw new Error('Wrong initialization data!')
     }
 
-    const { domain, endpointId, subscribeCustomerIfCreated, shouldCreateCustomer, previousInstallId, previousUuid, operationsDomain, shouldIncludeVersionCode, disableTrackingIds } = initializationData
+    const { domain, endpointId, subscribeCustomerIfCreated, shouldCreateCustomer, previousInstallId, previousUuid, operationsDomain, shouldIncludeVersionCode, disableTrackingIds, ticketProvider } = initializationData
 
     if (!domain || !endpointId) {
       this._initializing = false
       throw new Error('Wrong initialization data!')
     }
 
-    const payload: InitializationData = {
+    const payload: Omit<InitializationData, 'ticketProvider'> & { hasTicketProvider?: boolean } = {
       domain,
       endpointId,
     }
@@ -155,6 +157,16 @@ class MindboxSdkClass {
         }
       }
 
+      if (typeof ticketProvider === 'function') {
+        this._ticketProvider = ticketProvider
+        if (!this._ticketSubscription) {
+          this._ticketSubscription = this._mindboxJsDeliveryEvents.addListener('ticketRequested', (event) => {
+            this._resolveTicket(event?.requestId)
+          })
+        }
+        payload.hasTicketProvider = true
+      }
+
       const payloadString = JSON.stringify(payload)
       this._initialized = await MindboxSdkNative.initialize(payloadString)
       this._initializing = false
@@ -169,6 +181,29 @@ class MindboxSdkClass {
       this._initializing = false
       throw error
     }
+  }
+
+  private async _resolveTicket(requestId?: string) {
+    if (!requestId) {
+      return
+    }
+    this.writeNativeLog('Handle event ticketRequested', LogLevel.INFO)
+    let ticket: string | null = null
+    try {
+      const value = await this._ticketProvider?.({})
+      if (typeof value === 'string') {
+        if (value.length > 0) {
+          ticket = value
+        } else {
+          this.writeNativeLog('Ticket provider returned an empty string. Return no ticket', LogLevel.INFO)
+        }
+      } else if (value !== null && value !== undefined) {
+        this.writeNativeLog(`Ticket provider returned a ${typeof value}. Return no ticket`, LogLevel.ERROR)
+      }
+    } catch (error) {
+      this.writeNativeLog(`Ticket provider failed with ${error instanceof Error ? error.name : typeof error}. Return no ticket`, LogLevel.ERROR)
+    }
+    MindboxSdkNative.resolveTicket(requestId, ticket)
   }
 
   /**
@@ -527,6 +562,8 @@ export { InAppCallback, CopyPayloadInAppCallback, EmptyInAppCallback, UrlInAppCa
 export { MindboxEmbeddedBlock } from './MindboxEmbeddedBlock'
 
 export type { MindboxEmbeddedBlockProps } from './MindboxEmbeddedBlock'
+
+export type { TicketProvider, TicketRequest } from './types'
 
 export { MindboxEmbeddedBlockFailReason } from './MindboxEmbeddedBlockFailReason'
 
