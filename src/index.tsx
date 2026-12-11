@@ -201,7 +201,9 @@ class MindboxSdkClass {
         this.writeNativeLog(`Ticket provider returned a ${typeof value}. Return no ticket`, LogLevel.ERROR)
       }
     } catch (error) {
-      this.writeNativeLog(`Ticket provider failed with ${error instanceof Error ? error.name : typeof error}. Return no ticket`, LogLevel.ERROR)
+      this.writeNativeLog(`Ticket provider failed with ${error instanceof Error ? error.name : typeof error}. Pass the error to the SDK`, LogLevel.ERROR)
+      MindboxSdkNative.rejectTicket(requestId, error instanceof Error ? `${error.name}: ${error.message}` : String(error))
+      return
     }
     MindboxSdkNative.resolveTicket(requestId, ticket)
   }

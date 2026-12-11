@@ -6,6 +6,8 @@ RCT_EXTERN_METHOD(initialize:(NSString)payloadString resolve:(RCTPromiseResolveB
 
 RCT_EXTERN_METHOD(resolveTicket:(NSString *)requestId ticket:(NSString *)ticket)
 
+RCT_EXTERN_METHOD(rejectTicket:(NSString *)requestId message:(NSString *)message)
+
 RCT_EXTERN_METHOD(getDeviceUUID:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject)
 
 RCT_EXTERN_METHOD(getAPNSToken:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject)

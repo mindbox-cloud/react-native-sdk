@@ -7,7 +7,8 @@ export type TicketRequest = Readonly<Record<string, never>>
  * Returns a Mindbox authentication ticket of the current customer or null.
  * The SDK calls it each time it needs a ticket and never stores the result.
  * A non-empty string is used as the ticket. null, an empty string, an error
- * or no answer in time means there is no ticket.
+ * or no answer in time means there is no ticket. A thrown error is passed to
+ * the native SDK, which writes its text to the log.
  */
 export type TicketProvider = (request: TicketRequest) => Promise<string | null> | string | null
 

@@ -47,6 +47,13 @@ class MindboxSdk: NSObject {
         Self.takePendingTicket(requestId)?.resolve(ticket)
     }
 
+    @objc(rejectTicket:message:)
+    func rejectTicket(_ requestId: String, message: String?) {
+        Self.takePendingTicket(requestId)?.reject(NSError(domain: "cloud.Mindbox.reactNative",
+                                                          code: 0,
+                                                          userInfo: [NSLocalizedDescriptionKey: message ?? ""]))
+    }
+
     private func jsTicketProvider() -> TicketProvider {
         return { request in
             let requestId = UUID().uuidString

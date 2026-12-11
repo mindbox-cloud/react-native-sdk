@@ -110,6 +110,11 @@ class MindboxSdkModule(private val reactContext: ReactApplicationContext) : Reac
   }
 
   @ReactMethod
+  fun rejectTicket(requestId: String, message: String?) {
+    pendingTickets.remove(requestId)?.reject(Exception(message))
+  }
+
+  @ReactMethod
   fun registerCallbacks(
     callbacks: ReadableArray
   ) {
