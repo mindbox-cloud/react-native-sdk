@@ -17,17 +17,22 @@ import cloud.mindbox.mobile_sdk.inapp.presentation.callbacks.UrlInAppCallback
 import cloud.mindbox.mobile_sdk.Mindbox
 import cloud.mindbox.mobile_sdk.logger.Level
 import cloud.mindbox.mobile_sdk.MindboxConfiguration
+import cloud.mindbox.mobile_sdk.authentication.TicketProvider
+import cloud.mindbox.mobile_sdk.authentication.TicketRequest
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import org.json.JSONObject
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class MindboxSdkModule(private val reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
   private var deviceUuidSubscription: String? = null
   private var fmsTokenSubscription: String? = null
   private var getTokensSubscription: String? = null
+  private val pendingTickets = ConcurrentHashMap<String, TicketRequest>()
 
   override fun getName(): String {
     return "MindboxSdk"
@@ -68,6 +73,9 @@ class MindboxSdkModule(private val reactContext: ReactApplicationContext) : Reac
         if (payload.has("disableTrackingIds")) {
           configurationBuilder.disableTrackingIds(payload.optBoolean("disableTrackingIds", false))
         }
+        if (payload.optBoolean("hasTicketProvider", false)) {
+          configurationBuilder.ticketProvider(jsTicketProvider())
+        }
         val configuration = configurationBuilder.build()
 
         val handler = Handler(context.mainLooper)
@@ -82,6 +90,23 @@ class MindboxSdkModule(private val reactContext: ReactApplicationContext) : Reac
     } catch (error: Throwable) {
       promise.reject(error)
     }
+  }
+
+  private fun jsTicketProvider() = TicketProvider { request ->
+    if (!reactContext.hasActiveReactInstance()) {
+      Mindbox.writeLog("[RN] Ticket requested: React instance is not active. Return no ticket", Level.WARN)
+      request.resolve(null)
+      return@TicketProvider
+    }
+    val requestId = UUID.randomUUID().toString()
+    pendingTickets[requestId] = request
+    val params = Arguments.createMap().apply { putString("requestId", requestId) }
+    reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit("ticketRequested", params)
+  }
+
+  @ReactMethod
+  fun resolveTicket(requestId: String, ticket: String?) {
+    pendingTickets.remove(requestId)?.resolve(ticket)
   }
 
   @ReactMethod
