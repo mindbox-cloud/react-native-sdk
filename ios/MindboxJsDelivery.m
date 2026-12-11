@@ -18,7 +18,7 @@ static bool hasListeners = NO;
 static NSDictionary *storedEventDetails;
 
 - (NSArray<NSString *> *)supportedEvents {
-  return @[@"pushNotificationClicked", @"Click", @"Dismiss"];
+  return @[@"pushNotificationClicked", @"Click", @"Dismiss", @"ticketRequested"];
 }
 
 - (void)dealloc {
@@ -137,6 +137,20 @@ static NSDictionary *storedEventDetails;
                                                             object:self
                                                           userInfo:userInfo];
     }
+}
+
++ (BOOL)sendTicketRequested:(NSString *)requestId {
+    if (!hasListeners) {
+        return NO;
+    }
+    NSDictionary *userInfo = @{
+        @"eventName": @"ticketRequested",
+        @"body": @{@"requestId": requestId}
+    };
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"MindboxInappAction"
+                                                        object:self
+                                                      userInfo:userInfo];
+    return YES;
 }
 
 - (void)inappActionReceived:(NSNotification *)notification {

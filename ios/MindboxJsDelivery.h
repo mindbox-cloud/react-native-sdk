@@ -14,4 +14,6 @@
 + (void)emitEvent:(UNNotificationResponse *)response;
 
 + (void)sendInappEvent:(NSString *)eventName eventId:(NSString *)eventId url:(NSString *)clickUrl payload:(NSString *)payload;
+
++ (BOOL)sendTicketRequested:(NSString *)requestId;
 @end

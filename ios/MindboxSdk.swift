@@ -22,6 +22,7 @@ struct PayloadData: Codable {
     var previousInstallId: String?
     var previousUuid: String?
     var operationsDomain: String?
+    var hasTicketProvider: Bool?
 }
 
 @objc(MindboxSdk)
@@ -33,9 +34,37 @@ class MindboxSdk: NSObject {
     private var customClass: InAppMessagesDelegate?
     private var compositeDelegate: CompositeInappMessageDelegate?
 
+    private static let pendingTicketsLock = NSLock()
+    private static var pendingTickets: [String: TicketRequest] = [:]
+
     @objc
     static func requiresMainQueueSetup() -> Bool {
         return true
+    }
+
+    @objc(resolveTicket:ticket:)
+    func resolveTicket(_ requestId: String, ticket: String?) {
+        Self.takePendingTicket(requestId)?.resolve(ticket)
+    }
+
+    private func jsTicketProvider() -> TicketProvider {
+        return { request in
+            let requestId = UUID().uuidString
+            Self.pendingTicketsLock.lock()
+            Self.pendingTickets[requestId] = request
+            Self.pendingTicketsLock.unlock()
+            guard MindboxJsDelivery.sendTicketRequested(requestId) else {
+                Mindbox.logger.log(level: .error, message: "[RN] Ticket requested: no JS listener. Return no ticket")
+                Self.takePendingTicket(requestId)?.resolve(nil)
+                return
+            }
+        }
+    }
+
+    private static func takePendingTicket(_ requestId: String) -> TicketRequest? {
+        pendingTicketsLock.lock()
+        defer { pendingTicketsLock.unlock() }
+        return pendingTickets.removeValue(forKey: requestId)
     }
 
     @objc(initialize:resolve:rejecter:)
@@ -53,7 +82,8 @@ class MindboxSdk: NSObject {
                 shouldCreateCustomer: payload.shouldCreateCustomer ?? true
             )
 
-            Mindbox.shared.initialization(configuration: configuration)
+            let ticketProvider = payload.hasTicketProvider == true ? jsTicketProvider() : nil
+            Mindbox.shared.initialization(configuration: configuration, ticketProvider: ticketProvider)
 
             resolve(true)
         } catch {
