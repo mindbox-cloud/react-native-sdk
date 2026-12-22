@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 
-export const MINDBOX_REACT_NATIVE_VERSION = '2.16.0'
+export const MINDBOX_REACT_NATIVE_VERSION = '2.17.0'
 
 const UNKNOWN_VERSION = 'unknown'
 const VERSION_FORMAT = /^[A-Za-z0-9._+-]{1,36}$/
