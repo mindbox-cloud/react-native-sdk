@@ -11,6 +11,8 @@ on:
     paths-ignore:
       - .github/**
       - "**/*.md"
+      - src/__tests__/**
+      - example/**
 
 permissions:
   contents: read
